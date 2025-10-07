@@ -49,33 +49,78 @@ public class UserCommandController {
                 .username(entity.getUsername())
                 .email(entity.getEmail())
                 .password_hash(entity.getPassword_hash())
+                .role(entity.getRole())
+                .active(entity.isActive())
                 .full_name(entity.getFull_name())
                 .bio(entity.getBio())
                 .avatar_url(entity.getAvatar_url())
-                .create_at(entity.getCreate_at())
+                .cover_photo_url(entity.getCover_photo_url())
+                .email_verified(entity.isEmail_verified())
+                .last_login_at(entity.getLast_login_at())
+                .created_at(entity.getCreated_at())
+                .updated_at(entity.getUpdated_at())
                 .build();
         logger.info("Sending UsersCreateCommand: " + command.getId());
         return commandGateway.send(command);
     }
     @PutMapping("/update/{id}")
-    public CompletableFuture<Object> putMethodName(@PathVariable String id, @RequestBody UsersRequest entity) {
-        //TODO: process PUT request
-        UsersUpdateCommand command = new UsersUpdateCommand();
-        command.setId(id);
-        command.setUsername(entity.getUsername());
-        command.setEmail(entity.getEmail());
-        command.setPassword_hash(entity.getPassword_hash());
-        command.setFull_name(entity.getFull_name());
-        command.setAvatar_url(entity.getAvatar_url());
-        command.setCreate_at(entity.getCreate_at());
-        command.setUpdate_at(entity.getUpdate_at());
+    public CompletableFuture<Object> updateUser(@PathVariable String id, @RequestBody UsersRequest entity) {
+        // Kiểm tra user có tồn tại không
+        if (!usersRepos.existsById(id)) {
+            return CompletableFuture.completedFuture("Error: User not found with ID: " + id);
+        }
+        
+        // Kiểm tra username đã tồn tại cho user khác chưa
+        if (entity.getUsername() != null && !entity.getUsername().isBlank()) {
+            usersRepos.findByUsername(entity.getUsername()).ifPresent(existingUser -> {
+                if (!existingUser.getId().equals(id)) {
+                    throw new IllegalArgumentException("Username already exists for another user");
+                }
+            });
+        }
+        
+        // Kiểm tra email đã tồn tại cho user khác chưa
+        if (entity.getEmail() != null && !entity.getEmail().isBlank()) {
+            usersRepos.findByEmail(entity.getEmail()).ifPresent(existingUser -> {
+                if (!existingUser.getId().equals(id)) {
+                    throw new IllegalArgumentException("Email already exists for another user");
+                }
+            });
+        }
+        
+        UsersUpdateCommand command = UsersUpdateCommand.builder()
+                .id(id)
+                .username(entity.getUsername())
+                .email(entity.getEmail())
+                .password_hash(entity.getPassword_hash())
+                .role(entity.getRole())
+                .active(entity.isActive())
+                .full_name(entity.getFull_name())
+                .bio(entity.getBio())
+                .avatar_url(entity.getAvatar_url())
+                .cover_photo_url(entity.getCover_photo_url())
+                .email_verified(entity.isEmail_verified())
+                .last_login_at(entity.getLast_login_at())
+                .created_at(entity.getCreated_at())
+                .updated_at(entity.getUpdated_at())
+                .build();
+                
+        logger.info("Sending UsersUpdateCommand: " + command.getId());
         return commandGateway.send(command);
     }
 
     @DeleteMapping("/delete/{id}")
-    public CompletableFuture<Object> deleteMethodName(@PathVariable String id) {
-        UsersDeleteCommand command = new UsersDeleteCommand();
-        command.setId(id);
+    public CompletableFuture<Object> deleteUser(@PathVariable String id) {
+        // Kiểm tra user có tồn tại không
+        if (!usersRepos.existsById(id)) {
+            return CompletableFuture.completedFuture("Error: User not found with ID: " + id);
+        }
+        
+        UsersDeleteCommand command = UsersDeleteCommand.builder()
+                .id(id)
+                .build();
+                
+        logger.info("Sending UsersDeleteCommand: " + command.getId());
         return commandGateway.send(command);
     }
 }

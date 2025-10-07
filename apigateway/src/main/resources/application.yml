@@ -34,11 +34,11 @@ spring:
             - Path=/api/v1/posts/** # Tất cả request có đường dẫn /api/v1/posts/** sẽ được chuyển đến POSTSSERVICE
 
 # Cấu hình Eureka Client
-# eureka:
-#   client:
-#     service-url:
-#       defaultZone: http://localhost:8761/eureka # Địa chỉ của Eureka Server
-#     register-with-eureka: true
-#     fetch-registry: true
-#   instance:
-#     hostname: localhost
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true

@@ -1,0 +1,197 @@
+### User Service API Tests
+### Base URL: http://localhost:9001
+
+### 1. Test API có chạy không (endpoint getAll của bạn)
+GET http://localhost:9001/api/v1/users/getAll
+Accept: application/json
+
+###
+
+### 2. Tạo user mới
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "testuser1",
+  "email": "testuser1@example.com",
+  "password_hash": "hashed_password_123",
+  "role": "USER",
+  "active": true,
+  "full_name": "Test User One",
+  "bio": "This is a test user",
+  "avatar_url": "https://example.com/avatar1.jpg",
+  "cover_photo_url": "https://example.com/cover1.jpg",
+  "email_verified": false,
+  "last_login_at": "2024-01-15T10:30:00",
+  "created_at": "2024-01-15T10:30:00",
+  "updated_at": "2024-01-15T10:30:00"
+}
+
+###
+
+### 3. Tạo user thứ 2
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "testuser2",
+  "email": "testuser2@example.com",
+  "password_hash": "hashed_password_456",
+  "role": "ADMIN",
+  "active": true,
+  "full_name": "Test User Two",
+  "bio": "This is another test user",
+  "avatar_url": "https://example.com/avatar2.jpg",
+  "cover_photo_url": "https://example.com/cover2.jpg",
+  "email_verified": true,
+  "last_login_at": "2024-01-15T11:00:00",
+  "created_at": "2024-01-15T11:00:00",
+  "updated_at": "2024-01-15T11:00:00"
+}
+
+###
+
+### 4. Test tạo user với username đã tồn tại (sẽ lỗi)
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "testuser1",
+  "email": "newemail@example.com",
+  "password_hash": "hashed_password_789",
+  "role": "USER",
+  "active": true,
+  "full_name": "Duplicate Username Test",
+  "bio": "This should fail",
+  "created_at": "2024-01-15T12:00:00",
+  "updated_at": "2024-01-15T12:00:00"
+}
+
+###
+
+### 5. Test tạo user với email đã tồn tại (sẽ lỗi)
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "newusername",
+  "email": "testuser1@example.com",
+  "password_hash": "hashed_password_999",
+  "role": "USER",
+  "active": true,
+  "full_name": "Duplicate Email Test",
+  "bio": "This should also fail",
+  "created_at": "2024-01-15T12:30:00",
+  "updated_at": "2024-01-15T12:30:00"
+}
+
+###
+
+### 6. Update user (thay {user_id} bằng ID th���c tế từ response tạo user)
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "username": "testuser1_updated",
+  "email": "testuser1_updated@example.com",
+  "full_name": "Test User One Updated",
+  "bio": "This user has been updated",
+  "avatar_url": "https://example.com/avatar1_new.jpg",
+  "active": true,
+  "role": "ADMIN",
+  "email_verified": true,
+  "updated_at": "2024-01-15T13:00:00"
+}
+
+###
+
+### 7. Update user với thông tin không hợp lệ (email sai format)
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "email": "invalid-email-format",
+  "full_name": "Should Fail",
+  "updated_at": "2024-01-15T13:30:00"
+}
+
+###
+
+### 8. Update user với username quá ngắn (sẽ lỗi)
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "username": "ab",
+  "full_name": "Short Username Test",
+  "updated_at": "2024-01-15T14:00:00"
+}
+
+###
+
+### 9. Update user không tồn tại (sẽ lỗi)
+PUT http://localhost:9001/api/v1/users/update/non-existent-id
+Content-Type: application/json
+
+{
+  "full_name": "This Should Fail",
+  "updated_at": "2024-01-15T14:30:00"
+}
+
+###
+
+### 10. Delete user (thay {user_id} bằng ID thực tế)
+DELETE http://localhost:9001/api/v1/users/delete/{user_id}
+
+###
+
+### 11. Delete user không tồn tại (sẽ lỗi)
+DELETE http://localhost:9001/api/v1/users/delete/non-existent-id
+
+###
+
+### 12. Test tạo user với dữ liệu tối thiểu
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "minimaluser",
+  "email": "minimal@example.com",
+  "password_hash": "hashed_password_minimal",
+  "role": "USER",
+  "active": true,
+  "created_at": "2024-01-15T15:00:00",
+  "updated_at": "2024-01-15T15:00:00"
+}
+
+###
+
+### 13. Test tạo user thiếu username (sẽ lỗi)
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "email": "nousername@example.com",
+  "password_hash": "hashed_password_fail",
+  "role": "USER",
+  "active": true,
+  "created_at": "2024-01-15T15:30:00",
+  "updated_at": "2024-01-15T15:30:00"
+}
+
+###
+
+### 14. Test tạo user thiếu email (sẽ lỗi)
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "noemail",
+  "password_hash": "hashed_password_fail2",
+  "role": "USER",
+  "active": true,
+  "created_at": "2024-01-15T16:00:00",
+  "updated_at": "2024-01-15T16:00:00"
+}
+
+###

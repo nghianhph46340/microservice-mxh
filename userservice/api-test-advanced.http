@@ -1,0 +1,243 @@
+### Advanced User Service API Tests
+### Các test case phức tạp và edge cases
+
+### 1. Test với dữ liệu từ file data.json có sẵn
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "johndoe_new",
+  "email": "johndoe_new@example.com",
+  "password_hash": "hashed_password_1",
+  "role": "USER",
+  "active": true,
+  "full_name": "John Doe",
+  "bio": "Imported from data.json",
+  "avatar_url": "http://example.com/avatar1.jpg",
+  "cover_photo_url": "http://example.com/cover1.jpg",
+  "email_verified": false,
+  "created_at": "2023-01-01T12:00:00",
+  "updated_at": "2023-01-01T12:00:00"
+}
+
+###
+
+### 2. Test bulk create users (tạo nhiều user liên tiếp)
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "bulkuser1",
+  "email": "bulk1@example.com",
+  "password_hash": "bulk_password_1",
+  "role": "USER",
+  "active": true,
+  "full_name": "Bulk User 1",
+  "created_at": "2024-01-15T10:00:00",
+  "updated_at": "2024-01-15T10:00:00"
+}
+
+###
+
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "bulkuser2",
+  "email": "bulk2@example.com",
+  "password_hash": "bulk_password_2",
+  "role": "ADMIN",
+  "active": true,
+  "full_name": "Bulk User 2",
+  "created_at": "2024-01-15T10:01:00",
+  "updated_at": "2024-01-15T10:01:00"
+}
+
+###
+
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "bulkuser3",
+  "email": "bulk3@example.com",
+  "password_hash": "bulk_password_3",
+  "role": "MODERATOR",
+  "active": false,
+  "full_name": "Bulk User 3",
+  "created_at": "2024-01-15T10:02:00",
+  "updated_at": "2024-01-15T10:02:00"
+}
+
+###
+
+### 3. Test với special characters trong username
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "user_with-special.chars",
+  "email": "special@example.com",
+  "password_hash": "special_password",
+  "role": "USER",
+  "active": true,
+  "full_name": "User With Special Characters",
+  "bio": "Testing special characters: !@#$%^&*()",
+  "created_at": "2024-01-15T11:00:00",
+  "updated_at": "2024-01-15T11:00:00"
+}
+
+###
+
+### 4. Test với Unicode characters
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "unicode_user",
+  "email": "unicode@example.com",
+  "password_hash": "unicode_password",
+  "role": "USER",
+  "active": true,
+  "full_name": "Nguyễn Văn Tèo",
+  "bio": "Testing Unicode: 你好世界 🌍 émojis",
+  "created_at": "2024-01-15T12:00:00",
+  "updated_at": "2024-01-15T12:00:00"
+}
+
+###
+
+### 5. Test partial update (chỉ update một số field)
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "bio": "Only updating bio field",
+  "updated_at": "2024-01-15T13:00:00"
+}
+
+###
+
+### 6. Test update với null values
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "bio": null,
+  "avatar_url": null,
+  "cover_photo_url": null,
+  "updated_at": "2024-01-15T14:00:00"
+}
+
+###
+
+### 7. Test với empty strings
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "bio": "",
+  "avatar_url": "",
+  "updated_at": "2024-01-15T15:00:00"
+}
+
+###
+
+### 8. Test với very long strings
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "very_long_username_that_might_exceed_limits",
+  "email": "verylongemail@verylongdomainname.com",
+  "password_hash": "very_long_password_hash_that_simulates_real_bcrypt_hash_output",
+  "role": "USER",
+  "active": true,
+  "full_name": "Very Long Full Name That Might Test Database Column Limits",
+  "bio": "This is a very long bio that contains a lot of text to test how the system handles long strings. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+  "created_at": "2024-01-15T16:00:00",
+  "updated_at": "2024-01-15T16:00:00"
+}
+
+###
+
+### 9. Test concurrent operations (chạy liên tiếp để test race conditions)
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "concurrent1",
+  "email": "concurrent1@example.com",
+  "password_hash": "concurrent_password_1",
+  "role": "USER",
+  "active": true,
+  "full_name": "Concurrent User 1",
+  "created_at": "2024-01-15T17:00:00",
+  "updated_at": "2024-01-15T17:00:00"
+}
+
+###
+
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "concurrent2",
+  "email": "concurrent2@example.com",
+  "password_hash": "concurrent_password_2",
+  "role": "USER",
+  "active": true,
+  "full_name": "Concurrent User 2",
+  "created_at": "2024-01-15T17:00:01",
+  "updated_at": "2024-01-15T17:00:01"
+}
+
+###
+
+### 10. Test với boolean values khác nhau
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "booleantest",
+  "email": "boolean@example.com",
+  "password_hash": "boolean_password",
+  "role": "USER",
+  "active": false,
+  "full_name": "Boolean Test User",
+  "email_verified": true,
+  "created_at": "2024-01-15T18:00:00",
+  "updated_at": "2024-01-15T18:00:00"
+}
+
+###
+
+### 11. Test update boolean fields
+PUT http://localhost:9001/api/v1/users/update/{user_id}
+Content-Type: application/json
+
+{
+  "active": false,
+  "email_verified": true,
+  "updated_at": "2024-01-15T19:00:00"
+}
+
+###
+
+### 12. Test với datetime formats khác nhau
+POST http://localhost:9001/api/v1/users/add
+Content-Type: application/json
+
+{
+  "username": "datetimetest",
+  "email": "datetime@example.com",
+  "password_hash": "datetime_password",
+  "role": "USER",
+  "active": true,
+  "full_name": "DateTime Test User",
+  "last_login_at": "2024-01-15T20:30:45.123",
+  "created_at": "2024-01-15T20:30:45",
+  "updated_at": "2024-01-15T20:30:45.999"
+}
+
+###
